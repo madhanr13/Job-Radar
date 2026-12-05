@@ -1,0 +1,17 @@
+{
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "nodemon --watch src --watch build.mjs --watch local-server.mjs --ext mjs,js,css,html --exec \"npm start\"",
+    "format": "prettier --write src build.mjs local-server.mjs test.mjs",
+    "start": "node build.mjs && node local-server.mjs",
+    "test": "node build.mjs && node test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.11",
+    "prettier": "^3.10.2"
+  }
+}
