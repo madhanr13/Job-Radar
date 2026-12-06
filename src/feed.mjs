@@ -92,10 +92,20 @@ export function summarize(snapshots, now = Date.now()) {
       .map(indiaPosting)
       .filter(Boolean),
   }));
-  const jobs = discoveryOrder(deduplicate(scoped.flatMap((s) => s.jobs)).map(job=>({
-    ...job,
-    experience:job.experience ?? experienceFrom([job.title,...job.details?.requirements||[],...job.details?.qualifications||[]].join(" "))
-  })));
+  const jobs = discoveryOrder(
+    deduplicate(scoped.flatMap((s) => s.jobs)).map((job) => ({
+      ...job,
+      experience:
+        job.experience ??
+        experienceFrom(
+          [
+            job.title,
+            ...(job.details?.requirements || []),
+            ...(job.details?.qualifications || []),
+          ].join(" "),
+        ),
+    })),
+  );
   const sources = scoped.map(({ jobs, ...s }) => ({
     ...s,
     count: jobs.length,

@@ -43,6 +43,9 @@ try {
     assert.match(page.url(), /mode=Remote/);
     await page.locator("[data-clear=mode]").click();
     assert.equal(await page.locator("#sort").inputValue(), "early");
+    const companies = await page.locator(".org").allTextContents();
+    for (const company of new Set(companies))
+      assert.ok(companies.filter((c) => c === company).length <= 3);
     if (width <= 660) await page.locator("#filterPanel > summary").click();
     await page.locator("#company").fill("no-such-company-xyz");
     assert.equal(await page.locator(".card").count(), 0);
@@ -103,6 +106,7 @@ try {
     await page.locator("#clearProfile").click();
     await page.locator("#reset").click();
     await page.locator("[data-tab=all]").click();
+    await page.locator("#sort").selectOption("recent");
     await page.locator("#next").click();
     assert.match(await page.locator("#page").textContent(), /Page 2/);
     await page.locator("#prev").click();

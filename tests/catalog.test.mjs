@@ -8,6 +8,7 @@ import { readBoard } from "../src/providers.mjs";
 import { normalize, deduplicate, coverage } from "../src/catalog.mjs";
 import { refreshSource, summarize, nextNoon } from "../src/feed.mjs";
 import { jobDetails } from "../src/details.mjs";
+import { discoveryOrder, experienceFrom } from "../src/discovery.mjs";
 import { indianLocations } from "../src/locations.mjs";
 import { validPNG, logoResolver } from "../scripts/logos.mjs";
 import registry from "../src/registry.mjs";
@@ -198,7 +199,42 @@ test("Explicit early-career roles lead the feed; recency breaks ties within each
   const feed = summarize([{ id: s.id, ok: true, checkedAt: stamp, jobs }], now);
   assert.deepEqual(
     feed.jobs.map((j) => j.title),
-    [titles[1], titles[2], titles[3], titles[0], titles[4]],
+    [titles[1], titles[2], titles[3], titles[4], titles[0]],
+  );
+});
+test("Experience evidence and employer rotation determine discovery order", () => {
+  assert.equal(experienceFrom("We have 20 years in business"), null);
+  assert.equal(
+    experienceFrom("0–2 years of professional experience").minimum,
+    0,
+  );
+  assert.equal(
+    experienceFrom(
+      "1 year of Python experience; 5+ years of industry experience",
+    ).minimum,
+    5,
+  );
+  const make = (id, company, level, description) => ({
+    id,
+    company,
+    level,
+    posted: stamp,
+    experience: experienceFrom(description),
+  });
+  const ordered = discoveryOrder([
+    make("1", "A", "Not stated", "1+ year of professional experience"),
+    make("2", "A", "Not stated", "0–2 years of work experience"),
+    make("3", "B", "Not stated", "No experience required"),
+    make("4", "C", "Internship", ""),
+    make("5", "D", "Entry-level", "2+ years of industry experience"),
+  ]);
+  assert.deepEqual(
+    ordered.map((j) => j.id),
+    ["1", "3", "2", "4", "5"],
+  );
+  assert.deepEqual(
+    ordered.map((j) => j.earlyCareerPick),
+    [true, true, true, true, false],
   );
 });
 test("Last good snapshot survives malformed source, backoff and deadline; first-seen survives refresh", async () => {

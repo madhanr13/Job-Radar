@@ -1,6 +1,6 @@
 import { indianLocations, locationLabel } from "./locations.mjs";
 import { jobDetails } from "./details.mjs";
-import {experienceFrom} from "./discovery.mjs";
+import { experienceFrom } from "./discovery.mjs";
 const categories = [
   ["Cybersecurity", /security|cyber|threat|penetration|cryptograph/i],
   [
@@ -180,7 +180,11 @@ export function normalize(row, s, stamp) {
     places,
     url,
     skills: skillsIn(title + " " + (row.description || "")),
-    experience: experienceFrom([title,row.description,...(row.lists||[]).map(list=>list.content)].filter(Boolean).join(" ")),
+    experience: experienceFrom(
+      [title, row.description, ...(row.lists || []).map((list) => list.content)]
+        .filter(Boolean)
+        .join(" "),
+    ),
     details:
       row.detailText || row.lists?.length
         ? jobDetails(row.detailText || row.description, s.name, row.lists)

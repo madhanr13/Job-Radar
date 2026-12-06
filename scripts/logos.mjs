@@ -13,8 +13,15 @@ export function validPNG(buffer) {
     buffer.toString("ascii", 12, 16) !== "IHDR"
   )
     return false;
-  return [buffer.readUInt32BE(16), buffer.readUInt32BE(20)].every(
-    (n) => n >= 16 && n <= 1024,
+  const width = buffer.readUInt32BE(16),
+    height = buffer.readUInt32BE(20);
+  // Employer-supplied wordmarks can be wide, but limit total decoded pixels.
+  return (
+    width >= 16 &&
+    height >= 16 &&
+    width <= 2048 &&
+    height <= 2048 &&
+    width * height <= 1024 * 1024
   );
 }
 async function download(employer) {
@@ -48,7 +55,9 @@ async function download(employer) {
       (res) => {
         if (
           res.statusCode !== 200 ||
-          res.headers["content-type"]?.split(";")[0] !== "image/png" ||
+          !["image/png", "application/octet-stream"].includes(
+            res.headers["content-type"]?.split(";")[0],
+          ) ||
           Number(res.headers["content-length"]) > limit
         ) {
           res.destroy();

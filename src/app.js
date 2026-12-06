@@ -64,7 +64,14 @@ const displayDate = (v) =>
     new Date(v),
   );
 function values(j, key) {
-  if(key==="experience")return j.experience?[j.experience.minimum<2?"Minimum below 2 years":"Minimum 2+ years"]:[];
+  if (key === "experience")
+    return j.experience
+      ? [
+          j.experience.minimum < 2
+            ? "Minimum below 2 years"
+            : "Minimum 2+ years",
+        ]
+      : [];
   if (key === "city") return j.places.map((p) => p.city);
   if (key === "skill") return j.skills;
   if (key === "salary") return j.salary ? ["Published"] : [];
@@ -199,10 +206,16 @@ function card(j, index) {
   return `<article class="card"><div><div class="org"><span class="monogram" aria-hidden="true">${esc(initials)}${mark}</span>${esc(j.company)}${stale ? '<span class="match">Cached listing</span>' : ""}</div>
  <h3>${esc(j.title)}</h3><p>${esc(j.location)}${j.mode !== "Not stated" ? " · " + esc(j.mode) : ""}${j.remote ? " · " + esc(j.remote) : ""}</p>
  ${j.alternates?.length ? `<details><summary>Other posting locations (${j.alternates.length})</summary>${j.alternates.map((a) => `<p><a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.location)}</a></p>`).join("")}</details>` : ""}
-  <div class="tags">${[j.role, j.level, j.type, j.experience?.text, ...j.skills.slice(0, 3)]
-   .filter((v, i, a) => v && v !== "Not stated" && a.indexOf(v) === i)
-   .map((v) => `<span>${esc(v)}</span>`)
-   .join("")}</div>
+  <div class="tags">${[
+    j.role,
+    j.level,
+    j.type,
+    j.experience?.text,
+    ...j.skills.slice(0, 3),
+  ]
+    .filter((v, i, a) => v && v !== "Not stated" && a.indexOf(v) === i)
+    .map((v) => `<span>${esc(v)}</span>`)
+    .join("")}</div>
  ${salary ? `<p>${esc(salary)}</p>` : ""}<p class="when">${j.posted ? "Posted " + displayDate(j.posted) : "Posting date not stated"} · Added ${displayDate(j.added)}${j.deadline ? " · Apply by " + displayDate(j.deadline) : ""}<span class="source">Source: ${esc(j.provider)}</span></p></div>
  <div class="actions"><button class="view-details" data-detail="${index}">View details</button><a class="apply" href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">${j.provider === "remotive" ? "View at source" : "Official Apply"}</a><div class="actions-secondary">${[
    ["saved", saved],
@@ -254,13 +267,26 @@ function render() {
       levelSelect.add(new Option("Entry-level", "Entry-level"));
   }
   rows = level ? candidates.filter((j) => j.level === level) : candidates;
-  const mix = tab==="all" && $("sort").value==="early" && !filters.company && !words.length;
-  if(mix){
-    const seen=new Map();
-    rows=rows.filter(j=>{
-      const company=j.company.toLowerCase(),count=seen.get(company)||0;
-      seen.set(company,count+1);return count<3;
+  const mix =
+    tab === "all" &&
+    $("sort").value === "early" &&
+    !filters.company &&
+    !words.length;
+  if (mix) {
+    const seen = new Map();
+    rows = rows.filter((j) => {
+      const company = j.company.toLowerCase(),
+        count = seen.get(company) || 0;
+      seen.set(company, count + 1);
+      return count < 3;
     });
+    if (!Object.keys(filters).length) {
+      // Keep the default selection mostly early-career without inventing
+      // experience requirements. Other sorts still expose the full catalog.
+      const earlyCount = rows.filter((j) => j.earlyCareerPick).length;
+      if (earlyCount)
+        rows = rows.slice(0, earlyCount + Math.max(0, earlyCount - 1));
+    }
   }
   if ($("sort").value === "company")
     rows.sort((a, b) => a.company.localeCompare(b.company));
@@ -288,9 +314,15 @@ function render() {
     ? `See results (${rows.length.toLocaleString()})`
     : "See openings";
   $("notice").textContent = [
-    mix?"Employer mix: up to 3 openings per company. Search a company or choose Most recent for the full list.":"",
-    filters.posted?"Only listings with a published posting date are included.":""
-  ].filter(Boolean).join(" ");
+    mix
+      ? "Early-career mix: internships, junior titles and openings listing a minimum below 2 years come first. Up to 3 roles per employer. Choose Most recent for the full catalog."
+      : "",
+    filters.posted
+      ? "Only listings with a published posting date are included."
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   $("jobs").innerHTML =
     rows
       .slice((page - 1) * size, page * size)

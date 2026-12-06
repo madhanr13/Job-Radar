@@ -17,15 +17,15 @@ Open **http://127.0.0.1:3000**. `npm start` builds and runs without Nodemon. On 
 
 ## Measured coverage
 
-The December 6, 2026 refresh yielded **148 distinct India listings from 20 hiring employers**, up from 68 in the December 5 snapshot. The registry checked 69 employer boards plus Remotive. New verified boards: Druva, HighLevel, Mindtickle, Mixpanel, New Relic and UiPath. Counts change as employers publish or close openings.
+The December 6, 2026 snapshot contains **214 distinct India listings from 28 hiring employers** across 77 registered boards plus Remotive. Newly verified sources include Wayground, Hevo Data, Interview Kickstart and AiPrise, alongside Acceldata, Amplitude, Glance and Weave. These are full-catalog counts, not counts of junior vacancies.
 
 The server requires an Indian posting location (country code, country name or identified Indian city). Remote roles qualify only when India is explicitly listed. Employer headquarters, “Worldwide”, “APAC” and unspecified remote eligibility do not qualify on their own. For multi-location requisitions, only India-qualified posting records are grouped and offered as Apply links.
 
 | Source     | Hiring employers | Listings |
 | ---------- | ---------------: | -------: |
-| Greenhouse |               10 |       51 |
-| Ashby      |                6 |       24 |
-| Lever      |                4 |       73 |
+| Greenhouse |               11 |       56 |
+| Ashby      |               10 |       42 |
+| Lever      |                7 |      116 |
 | Remotive   |      Not counted |        0 |
 
 Boards without matching Indian postings are not counted as hiring employers. This does not imply they have no vacancies elsewhere.
@@ -46,7 +46,7 @@ This command fetches **due** sources and prints counts, failures and empty board
 
 ## Browsing
 
-The default order puts internships, junior/entry-level roles and apprenticeships first, newest first within each group. Other career levels remain available; choose **Most recent** to sort by date alone. Search within **Company** by typing part of an employer name or choosing a suggestion. The Entry-level shortcut and filter option appear when matching jobs are available.
+The default discovery mix favors source-stated experience minimums below two years, then internships, apprenticeships and junior titles without a higher stated minimum. Within each tier, employers take turns; the newest roles for each employer appear first. The default list includes up to three roles per company and, when early-career picks exist, fewer supplementary roles than early-career picks. Unknown experience is not treated as zero. Use **Experience** to filter for explicit evidence, search a company to see its openings, or choose **Most recent** for the full catalog. Complete source snapshots are still checked to reliably detect closed roles.
 
 Search role, company or skill; combine role, seniority, employment type, work mode, remote eligibility, location, posted and added filters. Shortcuts cover internships, entry-level and remote roles. Filters, collection, order and page are reflected in the URL. Compensation filtering is available when enough listings supply it; there is no sponsorship filter without reliable structured data.
 
