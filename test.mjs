@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import worker from "./dist/server/index.js";
-import { SOURCES, normalizeJob, collectFeed, getFeed } from "./src/feed.mjs";
-import { matchProfile } from "./src/matching.mjs";
+import { SOURCES, normalizeJob, collectFeed, getFeed } from "./src/private/feed.mjs";
+import { matchProfile } from "./src/private/matching.mjs";
 const now = Date.parse("2026-12-04T08:00:00Z");
 const row = {
   title: "Graduate Software Engineer",

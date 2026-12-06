@@ -1,75 +1,116 @@
 import assets from "./assets.mjs";
 import { getFeed } from "./feed.mjs";
-import { readCurated, updateCurated, combineFeeds } from "./curated.mjs";
+import registry from "./registry.mjs";
+import { requestJSON } from "./providers.mjs";
+import { jobDetails } from "./details.mjs";
+import { skillsIn } from "./catalog.mjs";
 
-const respond = (body, type = "application/json", status = 200) =>
-  new Response(type === "application/json" ? JSON.stringify(body) : body, {
-    status,
-    headers: {
-      "Content-Type": type,
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy":
-        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://chatgpt.com https://*.chatgpt.com",
-    },
-  });
-export default {
-  async fetch(req, env = {}) {
-    const { pathname } = new URL(req.url);
-    if (
-      req.method === "POST" &&
-      pathname === "/api/jobs/refresh" &&
-      !env.LOCAL
-    ) {
-      if (!env.BUCKET)
-        return respond(
-          { error: "Storage unavailable" },
-          "application/json",
-          503,
-        );
-      if (!req.headers.get("content-type")?.startsWith("application/json"))
-        return respond({ error: "JSON required" }, "application/json", 415);
-      const body = await req.text();
-      if (body.length > 300000)
-        return respond({ error: "Payload too large" }, "application/json", 413);
-      try {
-        return respond(await updateCurated(env.BUCKET, JSON.parse(body)));
-      } catch {
-        return respond(
-          { error: "Could not accept shortlist update" },
-          "application/json",
-          400,
-        );
-      }
+// Greenhouse's board summary omits the description. Fetch only the selected
+// catalog job, coalescing concurrent opens and caching short excerpts.
+const detailCache = new Map();
+async function detailsFor(job) {
+  const source = registry.find((s) => s.id === job.employerId);
+  const base = {
+    sections: job.details,
+    skills: job.skills,
+    careers: source?.provider === "remotive" ? null : source?.careers,
+  };
+  if (job.details || job.provider !== "greenhouse") return base;
+  const cached = detailCache.get(job.id);
+  if (cached?.until > Date.now() && cached.verified === job.verified)
+    return cached.result;
+  const item = { until: Date.now() + 86400000, verified: job.verified };
+  item.result = (async () => {
+    try {
+      const raw = await requestJSON(
+        `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(source.board)}/jobs/${encodeURIComponent(job.postingId)}`,
+        "greenhouse",
+      );
+      if (String(raw.id) !== job.postingId || !raw.content)
+        throw Error("No posting details");
+      return {
+        ...base,
+        sections: jobDetails(raw.content, job.company),
+        skills: skillsIn(job.title + " " + raw.content),
+      };
+    } catch {
+      item.until = Date.now() + 15 * 60000;
+      return { ...base, unavailable: true };
     }
+  })();
+  if (detailCache.size >= 500)
+    detailCache.delete(detailCache.keys().next().value);
+  detailCache.set(job.id, item);
+  return item.result;
+}
+const headers = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Content-Security-Policy":
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+};
+function response(body, type = "application/json", status = 200) {
+  return new Response(
+    type === "application/json" ? JSON.stringify(body) : body,
+    { status, headers: { ...headers, "Content-Type": type } },
+  );
+}
+// This module deliberately has no import, storage key or route for private data.
+export default {
+  async fetch(req, env) {
+    const path = new URL(req.url).pathname;
     if (req.method !== "GET")
-      return respond({ error: "Method not allowed" }, "application/json", 405);
+      return response({ error: "Read-only catalog" }, "application/json", 405);
     const types = {
       "/": "text/html",
-      "/style.css": "text/css",
       "/app.js": "application/javascript",
+      "/style.css": "text/css",
     };
-    if (Object.hasOwn(assets, pathname))
-      return respond(assets[pathname], types[pathname] + "; charset=utf-8");
-    if (pathname === "/api/jobs") {
-      try {
-        const curated = env.LOCAL ? null : await readCurated(env.BUCKET);
-        let live;
-        try {
-          live = await getFeed(env);
-        } catch (e) {
-          if (!curated) throw e;
-        }
-        return respond(combineFeeds(live, curated));
-      } catch {
-        return respond(
-          { error: "Job sources are unavailable. Please try again shortly." },
-          "application/json",
-          503,
-        );
-      }
+    if (Object.hasOwn(assets, path))
+      return response(assets[path], types[path] + "; charset=utf-8");
+    if (path.startsWith("/logos/")) {
+      const employer = registry.find(
+        (s) => s.id === path.slice(7) && s.enabled,
+      );
+      const image = employer && (await env.logo?.(employer));
+      return image
+        ? new Response(image, {
+            headers: {
+              ...headers,
+              "Content-Type": "image/png",
+              "Cache-Control": "public,max-age=86400",
+            },
+          })
+        : response({}, "application/json", 404);
     }
-    return respond({ error: "Not found" }, "application/json", 404);
+    if (!["/api/jobs", "/api/health", "/api/job-details"].includes(path))
+      return response({ error: "Not found" }, "application/json", 404);
+    try {
+      const { jobs, ...health } = await getFeed(env);
+      if (path === "/api/job-details") {
+        const id = new URL(req.url).searchParams.get("id"),
+          job = jobs.find((j) => j.id === id);
+        return job
+          ? response(await detailsFor(job))
+          : response(
+              { error: "Listing not in catalog" },
+              "application/json",
+              404,
+            );
+      }
+      if (path === "/api/health") return response(health);
+      return response({
+        ...health,
+        jobs: jobs.map(({ details, ...summary }) => summary),
+        logos: registry.filter((s) => s.logo?.url).map((s) => s.id),
+      });
+    } catch {
+      return response(
+        { error: "Catalog unavailable" },
+        "application/json",
+        503,
+      );
+    }
   },
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(getFeed(env));

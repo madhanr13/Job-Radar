@@ -871,3 +871,149 @@ footer {
     margin-bottom: 5px;
   }
 }
+.monogram {
+  position: relative;
+  overflow: hidden;
+}
+.monogram img {
+  position: absolute;
+  inset: 0;
+  background: white;
+  object-fit: contain;
+}
+.pager,
+.preference {
+  margin-top: 20px;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.preference {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  margin-bottom: 18px;
+}
+.preference p {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.pager button,
+.preference button {
+  padding: 9px 12px;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--brand-hover);
+  border-radius: 6px;
+}
+.results-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 6px;
+  color: var(--brand-hover);
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.more-filters {
+  grid-column: 1/-1;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.filter-panel .more-filters summary {
+  font-weight: 600;
+  font-size: 0.83rem;
+  color: var(--brand-hover);
+}
+.more-filters .filters {
+  padding-top: 14px;
+}
+.empty .reset {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.actions .view-details {
+  flex: none;
+  align-self: center;
+  width: fit-content;
+  border: 0;
+  color: var(--brand-hover);
+  padding: 3px 7px;
+  font-size: 0.78rem;
+  min-height: 28px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.filters input[type="search"] {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+#jobDialog {
+  width: min(620px, calc(100vw - 32px));
+  max-height: 82dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  color: var(--ink);
+  box-shadow: 0 16px 60px #182b492b;
+}
+#jobDialog::backdrop {
+  background: rgb(15 35 54 / 55%);
+}
+.detail-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--brand-hover);
+  font-weight: 650;
+}
+.detail-top button {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  padding: 8px 12px;
+}
+#detailTitle {
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+#detailMeta,
+#detailBody p {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 0.9rem;
+}
+#detailBody h3 {
+  font-size: 1rem;
+  margin: 20px 0 6px;
+}
+#detailBody p {
+  margin: 6px 0;
+}
+.detail-footer {
+  margin-top: 20px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1000px) {
+  .card .actions {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,72 @@
+Resend|resend.com/careers
+Clerk|clerk.com/careers
+Mux|www.mux.com/jobs
+Fly.io|fly.io/jobs/
+Cursor|cursor.com/careers|anysphere
+Replit|replit.com/careers
+Perplexity|www.perplexity.ai/hub/careers
+Lovable|lovable.dev/careers
+Bolt|bolt.eu/en/careers/positions/
+Hightouch|hightouch.com/careers
+Airbyte|airbyte.com/careers
+dbt Labs|www.getdbt.com/careers|dbtlabs
+Fivetran|www.fivetran.com/careers
+Dagster|dagster.io/careers
+Hex|hex.tech/careers/
+MotherDuck|motherduck.com/careers/
+Pinecone|www.pinecone.io/careers/
+Weaviate|weaviate.io/company/careers
+Weights & Biases|wandb.ai/site/careers/|wandb
+Together AI|www.together.ai/careers|together
+Fireworks AI|fireworks.ai/careers|fireworks
+Modal|modal.com/careers
+Replicate|replicate.com/about
+Runway|runwayml.com/careers
+Cohere|cohere.com/careers
+Harvey|www.harvey.ai/careers
+Writer|writer.com/company/careers/
+LangChain|www.langchain.com/careers
+Decagon|decagon.ai/careers
+Sierra|sierra.ai/careers
+Vanta|www.vanta.com/careers
+Drata|drata.com/about/careers
+Dashlane|www.dashlane.com/about/careers
+Semgrep|semgrep.dev/careers
+HackerOne|www.hackerone.com/careers
+Bugcrowd|www.bugcrowd.com/about/careers/
+Lattice|lattice.com/careers
+Rippling|www.rippling.com/careers
+Personio|www.personio.com/about-personio/careers/
+Oyster|www.oysterhr.com/careers
+Employment Hero|employmenthero.com/careers/
+Highspot|www.highspot.com/careers/
+Benchling|www.benchling.com/careers
+BenchSci|www.benchsci.com/careers
+Whatnot|www.whatnot.com/careers
+Faire|www.faire.com/careers
+Flexport|www.flexport.com/careers/
+Instacart|instacart.careers/current-openings/
+DoorDash|careersatdoordash.com/jobs/
+Lyft|www.lyft.com/careers
+Lime|www.li.me/careers
+Deliveroo|careers.deliveroo.co.uk/
+Glovo|jobs.glovoapp.com/
+Miro|miro.com/careers/
+Typeform|www.typeform.com/careers/
+Contentful|www.contentful.com/careers/
+Storyblok|www.storyblok.com/jobs
+Sanity|www.sanity.io/careers
+Prisma|www.prisma.io/careers
+Sourceful|www.sourceful.com/careers
+Algorand Foundation|algorand.co/careers|algorand
+Chainalysis|www.chainalysis.com/careers/
+Chainlink Labs|chain.link/careers|chainlink
+Consensys|consensys.io/careers
+Blockdaemon|www.blockdaemon.com/careers
+Blockstream|blockstream.com/careers/
+Celonis|www.celonis.com/careers/
+Celestia|celestia.org/careers/
+Odoo|www.odoo.com/jobs
+TravelPerk|www.travelperk.com/careers/
+Omio|www.omio.com/corporate/jobs
+GetYourGuide|getyourguide.careers/jobs/

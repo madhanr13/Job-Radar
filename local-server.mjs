@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
-import { readFile, writeFile, mkdir, rename } from "node:fs/promises";
-import worker from "./dist/server/index.js";
+import { fileBucket } from "./scripts/file-bucket.mjs";
+import worker from "./dist/catalog/index.js";
+import { gzipSync } from "node:zlib";
+import { logoResolver } from "./scripts/logos.mjs";
 
 const port = Number(process.env.PORT || 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
@@ -8,27 +10,8 @@ if (!Number.isInteger(port) || port < 1 || port > 65535)
 const origin = "http://127.0.0.1:" + port;
 const directory = new URL("./.local/", import.meta.url);
 const env = {
-  LOCAL: true,
-  BUCKET: {
-    async get(key) {
-      const filename =
-        key === "radar-live-feed-v2.json" ? "live-jobs-v2.json" : key;
-      const feed = new URL(filename, directory);
-      try {
-        const content = await readFile(feed, "utf8");
-        return { json: async () => JSON.parse(content) };
-      } catch (error) {
-        if (error.code === "ENOENT") return null;
-        throw error;
-      }
-    },
-    async put(key, value) {
-      await mkdir(directory, { recursive: true });
-      const temp = new URL(key + ".tmp", directory);
-      await writeFile(temp, value, "utf8");
-      await rename(temp, new URL(key, directory));
-    },
-  },
+  logo: logoResolver(directory),
+  BUCKET: fileBucket(directory),
 };
 createServer(async (incoming, outgoing) => {
   try {
@@ -51,8 +34,17 @@ createServer(async (incoming, outgoing) => {
       return;
     }
     const response = await worker.fetch(new Request(url), env);
-    outgoing.writeHead(response.status, Object.fromEntries(response.headers));
-    outgoing.end(Buffer.from(await response.arrayBuffer()));
+    const body = Buffer.from(await response.arrayBuffer());
+    const compress =
+      body.length > 5000 &&
+      /\bgzip\b/.test(incoming.headers["accept-encoding"] || "");
+    outgoing.writeHead(response.status, {
+      ...Object.fromEntries(response.headers),
+      ...(compress
+        ? { "content-encoding": "gzip", vary: "Accept-Encoding" }
+        : {}),
+    });
+    outgoing.end(compress ? gzipSync(body) : body);
   } catch {
     outgoing.writeHead(500).end("Local server error");
   }
@@ -67,4 +59,5 @@ const refresh = () =>
       ),
   });
 refresh();
-setInterval(refresh, 60 * 60 * 1000).unref();
+// The independent noon IST job runs scripts/measure.mjs even with this server
+// closed. Startup and reads catch up missed runs; do not add another interval.

@@ -1,23 +1,36 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
-
-// Keep the hosted entry point self-contained, but preserve readable ES modules.
-const output = "dist/server";
-await mkdir(output, { recursive: true });
+// Keep the previous private deployment target intact. Only dist/catalog is
+// suitable for a global preview; it has no curator code or private assets.
+async function build(source, output, modules) {
+  await mkdir(output, { recursive: true });
+  for (const name of modules)
+    await copyFile(`${source}/${name}.mjs`, `${output}/${name}.mjs`);
+  const assets = {};
+  for (const [path, file] of Object.entries({
+    "/": "index.html",
+    "/app.js": "app.js",
+    "/style.css": "style.css",
+  })) {
+    assets[path] = await readFile(
+      `${file === "style.css" ? "src" : source}/${file}`,
+      "utf8",
+    );
+  }
+  await writeFile(
+    `${output}/assets.mjs`,
+    "export default " + JSON.stringify(assets) + ";\n",
+  );
+  await copyFile(`${source}/worker.mjs`, `${output}/index.js`);
+}
+await build("src/private", "dist/server", ["feed", "matching", "curated"]);
+await build("src", "dist/catalog", [
+  "registry",
+  "locations",
+  "providers",
+  "catalog",
+  "details",
+  "discovery",
+  "feed",
+]);
 await mkdir("dist/.openai", { recursive: true });
 await copyFile(".openai/hosting.json", "dist/.openai/hosting.json");
-for (const name of ["feed", "matching", "curated"]) {
-  await copyFile(`src/${name}.mjs`, `${output}/${name}.mjs`);
-}
-const assets = {};
-for (const [route, file] of Object.entries({
-  "/": "index.html",
-  "/style.css": "style.css",
-  "/app.js": "app.js",
-})) {
-  assets[route] = await readFile(`src/${file}`, "utf8");
-}
-await writeFile(
-  `${output}/assets.mjs`,
-  "export default " + JSON.stringify(assets) + ";\n",
-);
-await copyFile("src/worker.mjs", `${output}/index.js`);

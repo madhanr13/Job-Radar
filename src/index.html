@@ -3,257 +3,155 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="Discover software, AI and data careers in India and remote roles from public employer feeds. Updated daily."
+      content="Find tech jobs across India by city, company and role, including remote openings that list India."
     />
-    <title>Job Radar | Early-career tech roles</title>
+    <title>Job Radar | Tech jobs in India</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
     <header class="site-header">
       <div class="frame nav">
-        <a class="brand" href="/" aria-label="Job Radar home">
-          <svg
+        <a class="brand" href="/"
+          ><svg
             class="logo"
             viewBox="0 0 36 36"
             width="36"
             height="36"
             aria-hidden="true"
-            focusable="false"
           >
-            <rect width="36" height="36" rx="10" fill="#2549d8" />
-            <path
-              d="M26.4 18a8.4 8.4 0 1 1-8.4-8.4m5.1 8.4a5.1 5.1 0 1 1-5.1-5.1m0 5.1 7.4-7.4"
-              fill="none"
-              stroke="#fff"
-              stroke-width="1.65"
-              stroke-linecap="round"
-            />
-            <circle cx="18" cy="18" r="1.55" fill="#fff" />
-            <circle cx="25.4" cy="10.6" r="1.65" fill="#baffbb" />
-          </svg>
-          <span>Job Radar</span>
-        </a>
-        <a class="nav-link" href="#workspace">My job board</a>
+            <rect width="36" height="36" rx="10" />
+            <g fill="none" stroke="white" stroke-width="1.8">
+              <path d="M27 18a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 8-8" />
+            </g></svg
+          >Job Radar</a
+        >
+        <a class="nav-link" href="#workspace">Browse openings</a>
       </div>
     </header>
     <main class="frame">
       <section class="hero" aria-labelledby="pageTitle">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            <span></span>Personal board for the class of 2027
-          </p>
-          <h1 id="pageTitle">Your next role in tech.</h1>
+        <div>
+          <h1 id="pageTitle">Where tech is hiring in India.</h1>
           <p class="intro">
-            AI, software and data openings for your first career move. Chennai
-            first, then Bengaluru, Hyderabad and India-eligible remote roles.
+            Explore engineering, research, design and product roles across
+            India, including remote openings that list India as a hiring
+            location.
           </p>
-          <label class="search" for="search">
-            <svg
-              viewBox="0 0 24 24"
+          <label class="search"
+            ><svg
+              aria-hidden="true"
               width="20"
               height="20"
+              viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.7"
-              aria-hidden="true"
+              stroke-width="1.8"
             >
-              <circle cx="10.7" cy="10.7" r="5.9" />
-              <path d="m15 15 4.2 4.2" stroke-linecap="round" />
-            </svg>
-            <span class="visually-hidden">Search jobs</span>
-            <input
-              id="search"
-              type="search"
-              placeholder="Search by role, company or skill"
-            />
-          </label>
-          <div class="markets" aria-label="Quick location filters">
-            <button type="button" data-city="Chennai" aria-pressed="false">
-              Chennai
-            </button>
-            <button type="button" data-city="Bengaluru" aria-pressed="false">
-              Bengaluru
-            </button>
-            <button type="button" data-city="Hyderabad" aria-pressed="false">
-              Hyderabad
-            </button>
-            <button type="button" data-city="Remote" aria-pressed="false">
-              Remote
-            </button>
+              <circle cx="10" cy="10" r="6.5" />
+              <path d="m15 15 5 5" /></svg
+            ><span class="visually-hidden">Search jobs</span
+            ><input id="q" type="search" placeholder="Role, skill or company"
+          /></label>
+          <div class="markets" aria-label="Quick filters">
+            <button data-key="level" data-value="Internship">Internships</button
+            ><button data-key="level" data-value="Entry-level" hidden>
+              Entry-level</button
+            ><button data-key="mode" data-value="Remote">Remote</button>
           </div>
+          <a class="results-link" id="showResults" href="#workspace"
+            >See openings</a
+          >
         </div>
-        <aside class="feed" aria-label="Job feed status">
+        <aside class="feed">
           <div class="radar" aria-hidden="true">
             <span></span><i></i><b></b>
           </div>
           <div class="feed-top">
-            <span class="feed-label">On your radar</span
-            ><span class="feed-state" id="feedState">Checking</span>
+            <strong>Catalog status</strong
+            ><span class="feed-state" id="status">Loading</span>
           </div>
-          <p><strong id="total">–</strong><span>open roles</span></p>
-          <span id="stamp" role="status">Loading job feed…</span>
-          <button type="button" id="retry" class="retry">
-            Check for updates
-          </button>
+          <p id="breadth"></p>
+          <small id="stamp" role="status"></small>
         </aside>
       </section>
-
-      <section class="workspace" id="workspace" aria-label="Job listings">
+      <section id="workspace" class="workspace" aria-label="Catalog">
         <div class="topline">
-          <nav id="tabs" aria-label="Application views">
-            <button type="button" data-tab="matches" aria-pressed="true">
-              For you <span id="matchN"></span>
-            </button>
-            <button type="button" data-tab="all" aria-pressed="false">
-              All jobs <span id="allN"></span>
-            </button>
-            <button type="button" data-tab="saved" aria-pressed="false">
-              Saved <span id="savedN"></span>
-            </button>
-            <button type="button" data-tab="applied" aria-pressed="false">
-              Applied <span id="appliedN"></span>
-            </button>
+          <nav id="tabs" aria-label="Collections">
+            <button data-tab="all" aria-pressed="true">All jobs</button
+            ><button data-tab="personal">For you</button
+            ><button data-tab="saved">Saved</button
+            ><button data-tab="applied">Applied</button>
           </nav>
-          <button type="button" id="export" class="export" disabled>
-            <svg
-              viewBox="0 0 20 20"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M10 2.8v9m-3-3 3 3 3-3m-9 4v3.2h12v-3.2" /></svg
-            ><span>Export CSV</span>
-          </button>
+          <button id="export" class="export" disabled>Export CSV</button>
         </div>
         <div class="layout">
           <details class="filter-panel" id="filterPanel" open>
-            <summary>Filters <span id="filterCount" hidden></span></summary>
-            <div class="filters">
-              <label
-                >Location<select id="city">
-                  <option value="">All locations</option>
-                  <option>Chennai</option>
-                  <option>Bengaluru</option>
-                  <option>Hyderabad</option>
-                  <option>Remote</option>
-                  <option value="other">Other locations</option>
-                </select></label
-              >
-              <label
-                >Role<select id="role">
-                  <option value="">All roles</option>
-                  <option>AI / ML</option>
-                  <option>Software</option>
-                  <option>Data</option>
-                </select></label
-              >
-              <label
-                >Level<select id="level">
-                  <option value="">All levels</option>
-                  <option>Internship</option>
-                  <option>Junior / graduate</option>
-                  <option>Experienced</option>
-                  <option>Not specified</option>
-                </select></label
-              >
-              <label
-                >Posting date<select id="fresh">
-                  <option value="">Any time</option>
-                  <option value="1">Today</option>
-                  <option value="7">Past 7 days</option>
-                  <option value="30">Past 30 days</option>
-                </select></label
-              >
-              <label
-                >Eligibility<select id="elig">
-                  <option value="">Any eligibility</option>
-                  <option value="explicit">2027 explicitly listed</option>
-                  <option value="check">Check requirements</option>
-                </select></label
-              >
-              <label
-                >Work setup<select id="mode">
-                  <option value="">Any setup</option>
-                  <option>On-site</option>
-                  <option>Hybrid</option>
-                  <option>Remote</option>
-                  <option value="unknown">Not stated</option>
-                </select></label
-              >
-              <label
-                >Skill<select id="skill">
-                  <option value="">All skills</option>
-                </select></label
-              >
-              <button type="button" id="reset" class="reset">
-                Clear all filters
-              </button>
-            </div>
+            <summary>Filter openings</summary>
+            <div id="filters" class="filters"></div>
+            <button id="reset" class="reset">Clear filters</button>
           </details>
           <div class="listing">
             <div class="results">
               <div>
-                <h2 id="viewTitle">Openings</h2>
-                <p id="resultCount" aria-live="polite">Checking the feed…</p>
+                <h2 id="title">All openings</h2>
+                <p id="count" aria-live="polite">Loading listings…</p>
               </div>
               <label class="sort"
-                >Sort by<select id="order">
-                  <option value="fit">Best profile fit</option>
-                  <option value="new">Newest posted</option>
+                >Order by<select id="sort">
+                  <option value="early">Early careers first</option>
+                  <option value="recent">Most recent</option>
                   <option value="company">Company A–Z</option>
                 </select></label
               >
             </div>
-            <div class="quick-filters" aria-label="Quick filters">
-              <button
-                data-filter="level"
-                data-value="Internship"
-                aria-pressed="false"
-              >
-                Internships
-              </button>
-              <button
-                data-filter="role"
-                data-value="AI / ML"
-                aria-pressed="false"
-              >
-                AI / ML
-              </button>
-              <button
-                data-filter="elig"
-                data-value="explicit"
-                aria-pressed="false"
-              >
-                2027 confirmed
-              </button>
-            </div>
             <div
-              id="activeFilters"
+              id="chips"
               class="quick-filters"
-              aria-label="Remove active filters"
+              aria-label="Active filters"
             ></div>
-            <p id="sourceNote" class="source-note"></p>
-            <p id="dateHint" class="date-hint" hidden>
-              Posting dates come from sources. Roles without a published date
-              are hidden by this filter, even if they were just added to Job
-              Radar.
-            </p>
+            <section id="personal" class="preference" hidden>
+              <strong>Your preferences</strong>
+              <p id="profileInfo"></p>
+              <button id="setProfile">
+                Use current role, level, skill and locations
+              </button>
+              <button id="clearProfile">Forget preferences</button>
+            </section>
+            <p id="notice" class="source-note" role="status"></p>
             <div id="jobs" class="cards"></div>
+            <nav class="pager" aria-label="Results pages">
+              <button id="prev">Previous</button><span id="page"></span
+              ><button id="next">Next</button>
+            </nav>
           </div>
         </div>
       </section>
       <footer>
-        <span>Job Radar · Independent career tracker</span
-        ><span>Saved and applied statuses stay in this browser.</span>
+        <span>Job Radar</span
+        ><span>Saved jobs and preferences stay in this browser.</span>
       </footer>
+      <dialog id="jobDialog" aria-labelledby="detailTitle">
+        <div class="detail-top">
+          <span id="detailCompany"></span>
+          <form method="dialog">
+            <button autofocus aria-label="Close job details">Close</button>
+          </form>
+        </div>
+        <h2 id="detailTitle"></h2>
+        <p id="detailMeta"></p>
+        <div id="detailBody" aria-live="polite"></div>
+        <div class="detail-footer">
+          <a
+            id="detailApply"
+            class="apply"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Official Apply</a
+          >
+        </div>
+      </dialog>
     </main>
     <script src="/app.js"></script>
   </body>

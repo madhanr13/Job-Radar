@@ -5,13 +5,21 @@
     "dev": "nodemon --watch src --watch build.mjs --watch local-server.mjs --ext mjs,js,css,html --exec \"npm start\"",
     "format": "prettier --write src build.mjs local-server.mjs test.mjs",
     "start": "node build.mjs && node local-server.mjs",
-    "test": "node build.mjs && node test.mjs"
+    "build": "node build.mjs",
+    "test": "node build.mjs && node test.mjs && node --test tests/catalog.test.mjs",
+    "feed:refresh": "node scripts/measure.mjs",
+    "test:live": "node scripts/smoke.mjs",
+    "test:ui": "node scripts/check-ui.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "nodemon": "3.1.11",
+    "playwright-core": "^1.65.2",
     "prettier": "^3.10.2"
+  },
+  "dependencies": {
+    "ipaddr.js": "^2.5.0"
   }
 }
